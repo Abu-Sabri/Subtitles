@@ -1,7 +1,7 @@
 # Arabic Subtitle Studio — Mastering & ASS Export Suite
 
 A zero-build, dark-themed Arabic subtitle mastering studio designed for **MPC-BE**, **MPC-HC**, **VLC**, **PotPlayer**, and **mpv**.
-Live demo: **https://abu-sabri.github.io/Subtitles/arabic-subtitle-studio/**
+Live demo: **https://abu-sabri.github.io/Subtitles/**
 Formats: `.SRT` · `.ASS` / `.SSA` · `.VTT` · project / style `.JSON`
 
 ## Quick Start
