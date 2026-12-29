@@ -6,13 +6,17 @@
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="Arabic Subtitle Studio — master, fix and style Arabic subtitles with real-time preview, RTL fixing, OCR linting and 4K .ASS export for MPC-BE, VLC, PotPlayer and mpv." />
   <title>Arabic Subtitle Studio — Mastering &amp; ASS Export</title>
-  <!-- Optional preview-only Google Fonts (must be installed locally for MPC-BE/VLC/mpv) -->
+  <!-- Optional preview-only Google Fonts (must be installed locally for MPC-BE/VLC/mpv).
+       Loaded non-blocking so the studio renders instantly if Google Fonts is slow or blocked. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
