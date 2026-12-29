@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arabic Subtitle Studio — Mastering &amp; ASS Export</title>
+  <!-- Optional preview-only Google Fonts (must be installed locally for MPC-BE/VLC/mpv) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Global Drag & Drop Overlay -->
+    <div id="dropOverlay" class="drop-overlay hidden" aria-hidden="true">
+      <div class="drop-card">
+        <span class="drop-icon">⬇</span>
+        <strong>Drop to Load</strong>
+        <span>.SRT / .ASS subtitles &middot; Video file &middot; .TTF/.OTF font &middot; Project .JSON</span>
+      </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">ض</span>
+        <div class="brand-text">
+          <h1>Arabic Subtitle Studio</h1>
+          <span class="brand-sub">Mastering &middot; RTL Fix &middot; .ASS Export</span>
+        </div>
+        <div class="sidebar-toggle-group" role="group" aria-label="Toggle sidebars">
+          <button id="btnToggleLeftSidebar" class="btn btn-icon btn-xs-icon active" title="Show/Hide Left Sidebar ([)" aria-label="Toggle left sidebar">◧</button>
+          <button id="btnToggleRightSidebar" class="btn btn-icon btn-xs-icon active" title="Show/Hide Right Sidebar (])" aria-label="Toggle right sidebar">◨</button>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace modes">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-tab="editor">
+          Studio
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-tab="fonts">
+          Fonts
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-tab="lab">
+          Style Lab
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-tab="compare">
+          Compare
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnOpenLint" class="btn btn-secondary" title="Open Smart Arabic Bidi & OCR Linter">
+          Lint <span id="lintBadgeCount" class="lint-count">0</span>
+        </button>
+        <button id="btnOpenCmd" class="btn btn-ghost btn-cmd" title="Command Palette (Ctrl+K)">⌘K</button>
+        <button id="btnFixArabic" class="btn btn-accent-soft" title="Scan all cues: add RLM (U+200F) markers for RTL punctuation, clean spaces, preserve English lines">
+          ✦ Fix Arabic RTL
+        </button>
+        <button id="btnUndo" class="btn btn-icon" title="Undo style change (Ctrl+Z)" aria-label="Undo">↶</button>
+        <button id="btnRedo" class="btn btn-icon" title="Redo style change (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+        <button id="btnCinemaMode" class="btn btn-icon" title="Toggle Cinema View (C)" aria-label="Toggle Cinema View">⛶</button>
+        <button id="btnImportSub" class="btn btn-secondary" title="Import .SRT, .ASS, or Project .JSON">
+          Import
+        </button>
+        <input id="fileImportSub" type="file" accept=".srt,.ass,.ssa,.json" hidden />
+        <button id="btnOpenMpcGuide" class="btn btn-ghost" title="How to load in MPC-BE / VLC / PotPlayer">
+          Guide
+        </button>
+        <button id="btnOpenExport" class="btn btn-primary" title="Export styled .ASS / .SRT / .VTT (Ctrl+S)">
+          Export .ASS
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar sidebar-left" id="sidebarLeft" aria-label="Scenes and presets">
+        <div class="sidebar-header-mobile">
+          <span>Library</span>
+          <button class="btn btn-icon" data-close-sidebar="left" aria-label="Close left sidebar">✕</button>
+        </div>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Scene Backdrop</h2>
+            <button id="btnUploadVideo" class="btn btn-xs btn-secondary">+ Video</button>
+            <input id="fileUploadVideo" type="file" accept="video/*" hidden />
+          </div>
+          <div id="sceneGallery" class="scene-gallery"></div>
+          <div id="videoInfoBar" class="video-info-bar hidden">
+            <span id="videoFileName" class="truncate"></span>
+            <button id="btnClearVideo" class="btn btn-xs btn-ghost" title="Back to demo scene">Remove</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Presets</h2>
+            <button id="btnSavePreset" class="btn btn-xs btn-secondary">+ Save</button>
+          </div>
+          <div id="presetList" class="preset-list"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Favorites</h2>
+            <button id="btnImportStyleJson" class="btn btn-xs btn-ghost" title="Import style .JSON">Import</button>
+            <input id="fileImportStyleJson" type="file" accept=".json" hidden />
+          </div>
+          <div id="favoriteList" class="favorite-list"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Project</h2>
+          </div>
+          <div class="btn-row">
+            <button id="btnExportProject" class="btn btn-xs btn-secondary">Export .JSON</button>
+            <button id="btnResetAll" class="btn btn-xs btn-danger">Reset All</button>
+          </div>
+        </section>
+      </aside>
+
+      <div id="resizeLeft" class="pane-resizer" title="Drag to resize left sidebar" aria-hidden="true"></div>
+      <!-- Center Stage -->
+      <section class="stage">
+        <div class="mobile-bar">
+          <button class="btn btn-xs btn-secondary" data-open-sidebar="left">Library</button>
+          <span class="mobile-bar-title">Preview</span>
+          <button class="btn btn-xs btn-secondary" data-open-sidebar="right">Style</button>
+        </div>
+
+        <!-- TAB 1: STUDIO -->
+        <div class="tab-panel active" id="tab-editor">
+          <div class="preview-shell" id="previewShell">
+            <div class="preview-viewport" id="previewViewport">
+              <div id="sceneBackdrop" class="scene-backdrop"></div>
+              <video id="videoPlayer" class="video-player hidden" playsinline></video>
+
+              <!-- Exact video rect overlay (accounts for object-fit: contain letterboxing) -->
+              <div id="videoRectOverlay" class="video-rect-overlay" aria-live="off">
+                <canvas id="libassCanvas" class="libass-canvas"></canvas>
+
+                <!-- Primary CSS Layer (Active Style) -->
+                <div id="cssSubtitleLayer" class="css-subtitle-layer">
+                  <div id="cssSubtitleBox" class="css-subtitle-box" dir="rtl" title="Drag to reposition subtitle"></div>
+                </div>
+
+                <!-- Optional A/B Split Compare Layer (Snapshot Style on left half) -->
+                <div id="abCompareLayer" class="ab-compare-layer hidden">
+                  <div id="abSubtitleBox" class="css-subtitle-box ab-box" dir="rtl"></div>
+                </div>
+                <div id="abDivider" class="ab-divider hidden" title="Drag to compare before/after">
+                  <span class="ab-handle">↔</span>
+                  <span class="ab-tag ab-tag-l">A: Snapshot</span>
+                  <span class="ab-tag ab-tag-r">B: Current</span>
+                </div>
+
+                <div id="dragHint" class="drag-hint hidden">Release to set margins</div>
+              </div>
+
+              <!-- HUD Top -->
+              <div class="preview-hud-top">
+                <div class="hud-left-group">
+                  <span id="rendererBadge" class="renderer-badge approx" title="Preview engine indicator">
+                    <span class="status-dot"></span>
+                    <span id="rendererBadgeText">approximate preview</span>
+                  </span>
+                  <span id="contrastBadge" class="hud-pill" title="Estimated text-to-background contrast">
+                    Contrast: —
+                  </span>
+                </div>
+                <div class="hud-actions">
+                  <button id="btnTryLibass" class="btn btn-xs btn-hud hidden" title="Retry loading libass-WASM">Retry libass</button>
+                  <button id="btnAbCompare" class="btn btn-xs btn-hud" title="Split-screen A/B compare against Classic Cinema or saved snapshot">A/B Split</button>
+                  <button id="btnSnapshotA" class="btn btn-xs btn-hud" title="Capture current style as A/B Snapshot A">Set A</button>
+                  <select id="cropMaskSelect" class="select-hud" title="Cinema aspect ratio crop mask">
+                    <option value="none">Mask: Off</option>
+                    <option value="2.39">Mask: 2.39:1</option>
+                    <option value="1.85">Mask: 1.85:1</option>
+                  </select>
+                  <label class="hud-exposure" title="Simulate dark/bright HDR exposure on backdrop">
+                    ☀ <input id="backdropExposure" type="range" min="40" max="160" value="100" />
+                  </label>
+                  <button id="btnToggleSafeArea" class="btn btn-xs btn-hud" title="Toggle title-safe guides">Guides</button>
+                  <button id="btnFullscreen" class="btn btn-xs btn-hud" title="Fullscreen preview">Fullscreen</button>
+                </div>
+              </div>
+
+              <div id="cropMaskTop" class="crop-mask crop-mask-top hidden" aria-hidden="true"></div>
+              <div id="cropMaskBottom" class="crop-mask crop-mask-bottom hidden" aria-hidden="true"></div>
+              <div id="safeGuides" class="safe-guides hidden" aria-hidden="true"></div>
+            </div>
+
+            <!-- Visual Cue Strip Scrubber -->
+            <div class="visual-timeline-wrap" id="visualTimelineWrap" title="Click or drag to scrub through subtitles">
+              <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+              <div id="visualTimelineTrack" class="visual-timeline-track"></div>
+              <div id="visualPlayhead" class="visual-playhead"></div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="transport-bar">
+              <button id="btnPlayPause" class="btn btn-icon btn-play" title="Play / Pause (Space)" aria-label="Play or pause">▶</button>
+              <button id="btnStepBack" class="btn btn-xs btn-ghost" title="Jump back 2s (←)">-2s</button>
+              <button id="btnStepFwd" class="btn btn-xs btn-ghost" title="Jump forward 2s (→)">+2s</button>
+              <span id="currentTimeLabel" class="timecode">0:00.00</span>
+              <input id="seekSlider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek timeline" />
+              <span id="durationLabel" class="timecode">0:30.00</span>
+              <button id="btnMute" class="btn btn-icon" title="Mute / Unmute" aria-label="Mute or unmute">🔊</button>
+            </div>
+          </div>
+
+          <!-- Active Cue Mastering Editor -->
+          <div class="cue-editor-card">
+            <div class="cue-editor-header">
+              <div class="cue-editor-title">
+                <strong>Cue Editor</strong>
+                <span id="cueCounterBadge" class="chip">Cue 1 / 1</span>
+                <span id="cueCpsBadge" class="chip chip-ok" title="Reading speed in characters per second (target <= 17 CPS)">0 CPS</span>
+                <span id="cueCharBadge" class="chip" title="Max line length (target <= 42 chars)">0 chars</span>
+              </div>
+              <div class="cue-editor-timing">
+                <label>
+                  Start (ms)
+                  <input id="editStartMs" type="number" step="50" min="0" class="input-mono" />
+                </label>
+                <label>
+                  End (ms)
+                  <input id="editEndMs" type="number" step="50" min="0" class="input-mono" />
+                </label>
+                <span id="editDurationLabel" class="duration-pill">3.00s</span>
+                <button id="btnSnapEnd" class="btn btn-xs btn-ghost" title="Extend end time right up to next cue (-80ms gap)">Snap →</button>
+              </div>
+            </div>
+
+            <div class="cue-tools-row">
+              <div class="tool-group" role="group" aria-label="Arabic punctuation quick insert">
+                <span class="tool-label">Insert:</span>
+                <button class="btn btn-xs btn-key" data-insert="،">،</button>
+                <button class="btn btn-xs btn-key" data-insert="؛">؛</button>
+                <button class="btn btn-xs btn-key" data-insert="؟">؟</button>
+                <button class="btn btn-xs btn-key" data-insert="…">…</button>
+                <button class="btn btn-xs btn-key" data-insert="«»">«»</button>
+                <button class="btn btn-xs btn-key" data-insert='""'>""</button>
+                <button class="btn btn-xs btn-key" data-insert="()">()</button>
+                <button class="btn btn-xs btn-key" data-insert=".">.</button>
+                <button class="btn btn-xs btn-key" data-insert="!">!</button>
+                <button class="btn btn-xs btn-key" data-insert="- ">-</button>
+                <button class="btn btn-xs btn-key btn-rlm" data-insert="\u200F" title="Insert invisible Right-to-Left Mark (U+200F)">RLM</button>
+              </div>
+              <div class="tool-group">
+                <button id="btnSplitTwoLines" class="btn btn-xs btn-secondary">Split 2 Lines</button>
+                <button id="btnAddDialogueDash" class="btn btn-xs btn-secondary">Dialogue Dash</button>
+                <button id="btnToggleRlmViz" class="btn btn-xs btn-ghost" title="Highlight invisible RLM markers in preview below">Show RLM</button>
+                <select id="sampleCueSelect" class="select-xs" aria-label="Load sample Arabic subtitle">
+                  <option value="">Samples…</option>
+                </select>
+              </div>
+            </div>
+
+            <textarea
+              id="editCueText"
+              class="cue-textarea"
+              dir="rtl"
+              rows="2"
+              placeholder="اكتب الترجمة العربية هنا… (Enter لإضافة سطر جديد)"
+              spellcheck="false"
+            ></textarea>
+
+            <div id="rlmVisualizer" class="rlm-visualizer hidden" dir="rtl" aria-label="RLM marker inspector"></div>
+
+            <div id="enRefPreviewBox" class="en-ref-box hidden" dir="ltr">
+              <span class="en-ref-tag">EN REF</span>
+              <span id="enRefPreviewText"></span>
+            </div>
+            <div class="cue-editor-footer">
+              <div id="lineRolesBar" class="line-roles-bar"></div>
+              <div id="cueValidationBox" class="validation-box hidden" role="alert"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ARABIC FONT COMPARISON -->
+        <div class="tab-panel" id="tab-fonts">
+          <div class="subview-header">
+            <div>
+              <h2>Arabic Font Comparison</h2>
+              <p class="muted">
+                Compare the exact same Arabic sentence side by side across system and free Arabic fonts.
+                Exporting writes the font <em>name</em> into the <code>.ass</code> file — install chosen fonts on the playback machine for MPC-BE/VLC.
+              </p>
+            </div>
+            <div class="font-detect-actions">
+              <button id="btnDetectFonts" class="btn btn-secondary">Detect Installed Fonts</button>
+              <button id="btnUploadLocalFont" class="btn btn-secondary">+ Preview Font File</button>
+              <input id="fileUploadLocalFont" type="file" accept=".ttf,.otf,.woff,.woff2" hidden />
+            </div>
+          </div>
+
+          <div id="fontApiStatus" class="info-banner hidden"></div>
+
+          <div class="font-compare-controls">
+            <div class="control-inline grow">
+              <label for="compareSentence">Comparison sentence</label>
+              <input
+                id="compareSentence"
+                type="text"
+                dir="rtl"
+                value="مرحباً! أين نحن الآن؟ — في السينما، ننتظر بداية العرض…"
+              />
+            </div>
+            <div class="control-inline">
+              <label for="compareSize">Size <span id="compareSizeVal">32px</span></label>
+              <input id="compareSize" type="range" min="18" max="60" value="32" />
+            </div>
+            <div class="control-inline">
+              <label for="compareWeight">Weight</label>
+              <select id="compareWeight">
+                <option value="400">Regular (400)</option>
+                <option value="600">SemiBold (600)</option>
+                <option value="700" selected>Bold (700)</option>
+              </select>
+            </div>
+            <label class="checkbox-inline">
+              <input id="compareOutline" type="checkbox" checked />
+              Outline
+            </label>
+          </div>
+
+          <div class="font-filter-bar" role="group" aria-label="Filter Arabic fonts">
+            <button class="btn btn-xs btn-secondary active" data-font-filter="all">All Fonts</button>
+            <button class="btn btn-xs btn-secondary" data-font-filter="windows">Windows Standard</button>
+            <button class="btn btn-xs btn-secondary" data-font-filter="free">Free Web/Download</button>
+            <button class="btn btn-xs btn-secondary" data-font-filter="installed">Installed Here</button>
+            <input id="fontSearchInput" type="search" class="search-input" placeholder="Filter by font name…" style="margin-left:auto" />
+          </div>
+          <div id="fontComparisonGrid" class="font-comparison-grid"></div>
+        </div>
+
+        <!-- TAB 3: STYLE LAB -->
+        <div class="tab-panel" id="tab-lab">
+          <div class="subview-header">
+            <div>
+              <h2>Subtitle Style Laboratory</h2>
+              <p class="muted">
+                Compare 4 independent styles over the same frame and cue. Click any slot to focus it — the right sidebar edits the focused slot live.
+              </p>
+            </div>
+            <div class="font-detect-actions">
+              <button id="btnCopySlotStyle" class="btn btn-xs btn-secondary">Copy Focused</button>
+              <button id="btnPasteSlotStyle" class="btn btn-xs btn-secondary" disabled>Paste to Focused</button>
+            </div>
+          </div>
+
+          <div id="labGrid" class="lab-grid"></div>
+
+          <div id="styleDiffPanel" class="style-diff-panel">
+            <h3>Style Diff Summary</h3>
+            <div id="styleDiffContent" class="diff-chips"></div>
+          </div>
+        </div>
+
+                <!-- TAB 4: COMPARE MULTIPLE SUBTITLE FILES -->
+        <div class="tab-panel" id="tab-compare">
+          <div class="subview-header">
+            <div>
+              <h2>Compare Subtitle Files</h2>
+              <p class="muted">
+                Load 2–6 <code>.srt</code> / <code>.ass</code> / <code>.vtt</code> files side by side to compare translation accuracy, missing lines, OCR errors, and readability — aligned by timestamp with automatic quality scoring.
+              </p>
+            </div>
+            <div class="font-detect-actions">
+              <button id="btnCmpAddFiles" class="btn btn-primary">+ Add Files</button>
+              <input id="fileCmpInput" type="file" accept=".srt,.ass,.ssa,.vtt" multiple hidden />
+              <button id="btnCmpAddCurrent" class="btn btn-secondary">Load Current</button>
+              <button id="btnCmpLoadDemo" class="btn btn-secondary">Try Demo</button>
+              <button id="btnCmpCopyReport" class="btn btn-ghost">Copy Report</button>
+              <button id="btnCmpClearAll" class="btn btn-danger">Clear</button>
+            </div>
+          </div>
+
+          <!-- Loaded Files & Quality Scorecard Strip -->
+          <div id="cmpCardsGrid" class="cmp-cards-grid"></div>
+
+          <!-- Filter & Tolerance Toolbar -->
+          <div class="cmp-toolbar">
+            <div class="cmp-filters" role="group" aria-label="Filter comparison rows">
+              <button class="btn btn-xs btn-secondary active" data-cmp-filter="all">All</button>
+              <button class="btn btn-xs btn-secondary" data-cmp-filter="diff">Differences</button>
+              <button class="btn btn-xs btn-secondary" data-cmp-filter="missing">Missing</button>
+              <button class="btn btn-xs btn-secondary" data-cmp-filter="issues">OCR / Bidi Issues</button>
+            </div>
+            <div class="cmp-right-tools">
+              <input id="cmpSearchInput" type="search" class="search-input" placeholder="Search compared lines…" />
+              <label class="cmp-tol-label" title="Timestamp overlap window for aligning cues across releases">
+                Align ±
+                <select id="cmpTolerance" class="select-xs">
+                  <option value="500">0.5s</option>
+                  <option value="1200" selected>1.2s</option>
+                  <option value="2500">2.5s</option>
+                  <option value="4000">4.0s</option>
+                </select>
+              </label>
+              <span id="cmpStatsLabel" class="muted">0 rows</span>
+            </div>
+          </div>
+
+          <!-- Aligned Comparison Matrix -->
+          <div class="cmp-table-wrap">
+            <table class="cmp-table" id="cmpTable">
+              <thead id="cmpTableHead"></thead>
+              <tbody id="cmpTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Timeline / Cue List -->
+        <section class="timeline-panel" aria-label="Subtitle timeline">
+          <div class="timeline-header">
+            <div class="timeline-title">
+              <h2>Timeline</h2>
+              <span id="totalCuesLabel" class="muted">0 cues</span>
+            </div>
+
+            <div class="timeline-tools">
+              <input id="searchCueInput" type="search" class="search-input" placeholder="Search cues (AR/EN)…" aria-label="Search subtitles" />
+              <div class="shift-group" title="Shift timing for all cues">
+                <button id="btnShiftMinus" class="btn btn-xs btn-secondary">-250ms</button>
+                <button id="btnShiftPlus" class="btn btn-xs btn-secondary">+250ms</button>
+              </div>
+              <button id="btnLoadEnRef" class="btn btn-xs btn-secondary" title="Load an English .SRT as a read-only reference track">+ EN Ref</button>
+              <input id="fileImportEnRef" type="file" accept=".srt,.vtt" hidden />
+              <button id="btnOpenSync" class="btn btn-xs btn-secondary" title="Two-point FPS drift sync & overlap fixer">Sync</button>
+              <button id="btnOpenReplace" class="btn btn-xs btn-secondary" title="Find and replace across all cues">Replace</button>
+            </div>
+
+            <div class="timeline-actions">
+              <button id="btnAddCue" class="btn btn-xs btn-primary">+ Add</button>
+              <button id="btnMergeNext" class="btn btn-xs btn-secondary" title="Merge selected cue with the next cue">Merge</button>
+              <button id="btnSortCues" class="btn btn-xs btn-ghost" title="Sort all cues chronologically by start time">Sort</button>
+              <button id="btnDuplicateCue" class="btn btn-xs btn-secondary">Duplicate</button>
+              <button id="btnDeleteCue" class="btn btn-xs btn-danger">Delete</button>
+            </div>
+          </div>
+
+          <div class="cue-list-wrap" id="cueListWrap">
+            <table class="cue-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px">#</th>
+                  <th style="width: 98px">Start</th>
+                  <th style="width: 98px">End</th>
+                  <th style="width: 62px">Dur</th>
+                  <th style="width: 64px">CPS</th>
+                  <th>Arabic / Subtitle Text</th>
+                  <th style="width: 78px">Order</th>
+                </tr>
+              </thead>
+              <tbody id="cueTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="timelineStatsBar" class="timeline-stats-bar"></div>
+          <div id="cuePagination" class="pagination-bar hidden">
+            <button id="btnPrevPage" class="btn btn-xs btn-secondary">Prev</button>
+            <span id="pageInfoLabel" class="muted">Page 1 of 1</span>
+            <button id="btnNextPage" class="btn btn-xs btn-secondary">Next</button>
+          </div>
+        </section>
+      </section>
+
+      <div id="resizeRight" class="pane-resizer" title="Drag to resize right sidebar" aria-hidden="true"></div>
+      <!-- Right Sidebar: Styling Controls -->
+      <aside class="sidebar sidebar-right" id="sidebarRight" aria-label="Subtitle styling controls">
+        <div class="sidebar-header-mobile">
+          <span>Style Controls</span>
+          <button class="btn btn-icon" data-close-sidebar="right" aria-label="Close right sidebar">✕</button>
+        </div>
+
+        <div class="style-target-banner" id="styleTargetBanner">
+          Editing: <strong id="styleTargetLabel">Main Editor Style</strong>
+        </div>
+
+        <!-- Typography -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Typography</h2>
+            <button id="btnResetStyle" class="btn btn-xs btn-ghost">Reset</button>
+          </div>
+
+          <div class="field">
+            <label for="ctrlFontName">
+              Font Family
+              <span id="fontInstallBadge" class="inline-badge">check</span>
+            </label>
+            <select id="ctrlFontName"></select>
+            <div id="fontWarningNote" class="field-hint hidden"></div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlFontSize">Size (px) <span class="val" id="valFontSize">68</span></label>
+              <input id="ctrlFontSize" type="range" min="24" max="140" value="68" />
+            </div>
+            <div class="field">
+              <label for="ctrlWeight">Weight</label>
+              <select id="ctrlWeight">
+                <option value="400">Regular</option>
+                <option value="600">SemiBold</option>
+                <option value="700">Bold</option>
+                <option value="800">ExtraBold</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <label class="checkbox-inline">
+              <input id="ctrlItalic" type="checkbox" />
+              Italic
+            </label>
+            <label class="checkbox-inline" title="Adds invisible RLM (U+200F) marks on Arabic lines for accurate RTL punctuation">
+              <input id="ctrlRtl" type="checkbox" checked />
+              RTL Markers
+            </label>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlSpacing">Letter Space <span class="val" id="valSpacing">0</span></label>
+              <input id="ctrlSpacing" type="range" min="-2" max="10" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="ctrlLineSpacing">Line Height <span class="val" id="valLineSpacing">1.25</span></label>
+              <input id="ctrlLineSpacing" type="range" min="0.9" max="2.0" step="0.05" value="1.25" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Text Color & Quick Swatches -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Text Color</h2>
+            <div class="swatch-row" role="group" aria-label="Quick subtitle colors">
+              <button class="swatch" data-swatch="#ffffff" style="background:#ffffff" title="Pure White"></button>
+              <button class="swatch" data-swatch="#f5f1e6" style="background:#f5f1e6" title="Cinema Cream"></button>
+              <button class="swatch" data-swatch="#ffdf4a" style="background:#ffdf4a" title="Classic Yellow"></button>
+              <button class="swatch" data-swatch="#f4d18b" style="background:#f4d18b" title="Warm Gold"></button>
+              <button class="swatch" data-swatch="#7de2ff" style="background:#7de2ff" title="Ice Cyan"></button>
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlPrimaryColor">Custom</label>
+              <input id="ctrlPrimaryColor" type="color" value="#ffffff" />
+            </div>
+            <div class="field">
+              <label for="ctrlPrimaryAlpha">Opacity <span class="val" id="valPrimaryOpacity">100%</span></label>
+              <input id="ctrlPrimaryAlpha" type="range" min="0" max="100" value="100" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Outline -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Outline</h2>
+            <label class="switch-inline">
+              <input id="ctrlOutlineEnabled" type="checkbox" checked />
+              On
+            </label>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlOutlineColor">Color</label>
+              <input id="ctrlOutlineColor" type="color" value="#000000" />
+            </div>
+            <div class="field">
+              <label for="ctrlOutlineWidth">Thickness <span class="val" id="valOutlineWidth">2.5</span></label>
+              <input id="ctrlOutlineWidth" type="range" min="0" max="10" step="0.5" value="2.5" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Drop Shadow -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Drop Shadow</h2>
+            <label class="switch-inline">
+              <input id="ctrlShadowEnabled" type="checkbox" checked />
+              On
+            </label>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlShadowColor">Color</label>
+              <input id="ctrlShadowColor" type="color" value="#000000" />
+            </div>
+            <div class="field">
+              <label for="ctrlShadowDepth">Depth <span class="val" id="valShadowDepth">2.5</span></label>
+              <input id="ctrlShadowDepth" type="range" min="0" max="10" step="0.5" value="2.5" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ctrlShadowBlur">Preview Blur <span class="val" id="valShadowBlur">2</span></label>
+            <input id="ctrlShadowBlur" type="range" min="0" max="12" step="0.5" value="2" />
+          </div>
+        </section>
+
+        <!-- Background Box -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Background Box</h2>
+            <label class="switch-inline">
+              <input id="ctrlBoxEnabled" type="checkbox" />
+              On
+            </label>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="ctrlBackColor">Color</label>
+              <input id="ctrlBackColor" type="color" value="#000000" />
+            </div>
+            <div class="field">
+              <label for="ctrlBackOpacity">Opacity <span class="val" id="valBackOpacity">65%</span></label>
+              <input id="ctrlBackOpacity" type="range" min="0" max="100" value="65" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Alignment & Margins -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Position &amp; Margins</h2>
+          </div>
+
+          <div class="alignment-wrap">
+            <div class="alignment-grid" role="group" aria-label="9-point numpad alignment">
+              <button class="align-btn" data-align="7" title="Top Left (7)">↖</button>
+              <button class="align-btn" data-align="8" title="Top Center (8)">↑</button>
+              <button class="align-btn" data-align="9" title="Top Right (9)">↗</button>
+              <button class="align-btn" data-align="4" title="Middle Left (4)">←</button>
+              <button class="align-btn" data-align="5" title="Middle Center (5)">•</button>
+              <button class="align-btn" data-align="6" title="Middle Right (6)">→</button>
+              <button class="align-btn" data-align="1" title="Bottom Left (1)">↙</button>
+              <button class="align-btn active" data-align="2" title="Bottom Center (2)">↓</button>
+              <button class="align-btn" data-align="3" title="Bottom Right (3)">↘</button>
+            </div>
+            <div class="margins-stack">
+              <div class="field">
+                <label for="ctrlMarginL">Margin L <span class="val" id="valMarginL">60</span></label>
+                <input id="ctrlMarginL" type="range" min="0" max="400" value="60" />
+              </div>
+              <div class="field">
+                <label for="ctrlMarginR">Margin R <span class="val" id="valMarginR">60</span></label>
+                <input id="ctrlMarginR" type="range" min="0" max="400" value="60" />
+              </div>
+              <div class="field">
+                <label for="ctrlMarginV">Margin V <span class="val" id="valMarginV">64</span></label>
+                <input id="ctrlMarginV" type="range" min="0" max="360" value="64" />
+              </div>
+            </div>
+          </div>
+          <p class="field-hint">Script pixels relative to <strong>1920&times;1080</strong> PlayRes (auto-scaled in 4K export option).</p>
+        </section>
+
+        <!-- Role Overrides -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Role Styles</h2>
+          </div>
+          <div class="role-override-list">
+            <div class="role-row">
+              <span>Narration</span>
+              <select id="ctrlNarrationMode">
+                <option value="italic">Italic</option>
+                <option value="gold">Warm Gold + Italic</option>
+                <option value="none">Same as dialogue</option>
+              </select>
+            </div>
+            <div class="role-row">
+              <span>Character Name</span>
+              <select id="ctrlNameMode">
+                <option value="cyan">Ice Cyan + Bold</option>
+                <option value="yellow">Classic Yellow + Bold</option>
+                <option value="none">Same as dialogue</option>
+              </select>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- FIND & REPLACE MODAL -->
+  <div id="replaceModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="replaceTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="replaceTitle">Find &amp; Replace Across All Cues</h2>
+        <button class="btn btn-icon" data-close-modal="replaceModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="findText">Find text</label>
+          <input id="findText" type="text" dir="auto" placeholder="e.g. ... or OCR typo" />
+        </div>
+        <div class="field">
+          <label for="replaceText">Replace with</label>
+          <input id="replaceText" type="text" dir="auto" placeholder="e.g. …" />
+        </div>
+        <label class="checkbox-inline">
+          <input id="replaceUseRegex" type="checkbox" />
+          Use regular expression
+        </label>
+        <div id="replaceResultNote" class="info-banner hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="replaceModal">Cancel</button>
+        <button id="btnRunReplace" class="btn btn-primary">Replace All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="exportModalTitle">Export Subtitles &amp; Styles</h2>
+        <button class="btn btn-icon" data-close-modal="exportModal" aria-label="Close export modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button class="export-tab active" data-export-format="ass">.ASS (Styled Primary)</button>
+          <button class="export-tab" data-export-format="srt">.SRT (Plain + RLM)</button>
+          <button class="export-tab" data-export-format="vtt">.VTT (Web)</button>
+          <button class="export-tab" data-export-format="style-json">Style .JSON</button>
+        </div>
+
+        <div id="exportFormatNote" class="info-banner"></div>
+
+        <div class="export-options-row-3">
+          <label>
+            File name
+            <input id="exportFileName" type="text" value="arabic_subtitles.ass" />
+          </label>
+          <label>
+            Scope
+            <select id="exportScope">
+              <option value="all">All cues</option>
+              <option value="selected">Selected cue only</option>
+              <option value="style">Style header + sample</option>
+            </select>
+          </label>
+          <label id="exportResLabel">
+            PlayRes Target
+            <select id="exportPlayRes">
+              <option value="1080p" selected>1920&times;1080 (Standard)</option>
+              <option value="4k">3840&times;2160 (4K UHD)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="exportPlayerRow" class="export-player-row">
+          <label>
+            Target Player Profile
+            <select id="exportPlayerProfile">
+              <option value="mpc-be" selected>MPC-BE / MPC Video Renderer</option>
+              <option value="vlc">VLC Media Player</option>
+              <option value="potplayer">PotPlayer</option>
+              <option value="mpv">mpv (libass)</option>
+              <option value="jellyfin">Jellyfin Web / TV</option>
+            </select>
+          </label>
+          <label class="checkbox-inline">
+            <input id="exportRoleStyles" type="checkbox" checked />
+            Emit separate <code>[V4+ Styles]</code> for Narration &amp; Name
+          </label>
+        </div>
+
+        <div id="exportEmbedFontRow" class="embed-font-row">
+          <label class="checkbox-inline">
+            <input id="exportEmbedFont" type="checkbox" />
+            Embed uploaded font file in <code>[Fonts]</code> section (uuencoded for MPC-BE / VSFilter / mpv)
+          </label>
+          <span id="exportEmbedStatus" class="field-hint">Upload a .TTF/.OTF in the Fonts tab to embed it.</span>
+        </div>
+
+        <textarea id="exportPreviewText" class="code-preview" readonly spellcheck="false"></textarea>
+
+        <div id="assSelfCheck" class="self-check-box">
+          <div class="self-check-head">
+            <strong>ASS Self-Check (Re-parsed Output)</strong>
+            <span id="selfCheckStatus" class="status-pill ok">Valid</span>
+          </div>
+          <div id="selfCheckDetails" class="self-check-grid"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCopyExport" class="btn btn-secondary">Copy to Clipboard</button>
+        <button id="btnDownloadExport" class="btn btn-primary">Download File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MPC-BE GUIDE MODAL -->
+  <div id="mpcGuideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mpcGuideTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="mpcGuideTitle">How to Use in MPC-BE / VLC / PotPlayer</h2>
+        <button class="btn btn-icon" data-close-modal="mpcGuideModal" aria-label="Close guide">✕</button>
+      </div>
+      <div class="modal-body prose">
+        <ol class="guide-steps">
+          <li>Run <strong>✦ Fix Arabic RTL</strong> if importing from OCR/VobSub so leading punctuation gets invisible <code>RLM (U+200F)</code> marks while standalone English lines stay untouched.</li>
+          <li>Export the <strong>.ass</strong> file (UTF-8 with BOM is added automatically for Windows compatibility).</li>
+          <li>Place it beside your video with the exact same base name (e.g., <code>movie.mp4</code> &rarr; <code>movie.ass</code>).</li>
+          <li>Open in <strong>MPC-BE</strong>. If not auto-detected, use <strong>File &rarr; Subtitle &rarr; Load Subtitle…</strong>.</li>
+          <li>Confirm subtitles are enabled in <strong>Play &rarr; Subtitles Track &rarr; Enable</strong>.</li>
+          <li><strong>Font requirement:</strong> The chosen font must be installed on the playback PC or the player will substitute a fallback font.</li>
+          <li><strong>SRT vs ASS:</strong> Use <code>.ASS</code> for styled appearance (font, size, outline, shadow, margins). Plain <code>.SRT</code> carries text and RLM markers only.</li>
+        </ol>
+        <div class="ffmpeg-helper">
+          <div class="section-head" style="margin-top:12px"><h2>Quick FFmpeg MKV Subtitle Extractor</h2></div>
+          <div class="field-grid-2" style="margin-top:6px">
+            <input id="ffMkvName" type="text" value="movie.mkv" class="input-mono" style="width:100%" placeholder="movie.mkv" />
+            <input id="ffStreams" type="text" value="2" class="input-mono" style="width:100%" placeholder="Stream index e.g. 2 or 2,3" />
+          </div>
+          <div class="ffmpeg-cmd-row">
+            <code id="ffCmdOut">ffmpeg -i "movie.mkv" -map 0:2 -c:s copy "movie.track2.srt"</code>
+            <button id="btnCopyFfmpeg" class="btn btn-xs btn-secondary">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="mpcGuideModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- SMART ARABIC BIDI LINTER & CLEANUP MODAL -->
+  <div id="lintModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lintTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="lintTitle">Smart Arabic Bidi &amp; OCR Linter</h2>
+        <button class="btn btn-icon" data-close-modal="lintModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cleanup-rules-bar">
+          <label class="checkbox-inline"><input id="ruleRlm" type="checkbox" checked /> Add RLM (U+200F) for Arabic punctuation</label>
+          <label class="checkbox-inline"><input id="ruleEllipsis" type="checkbox" checked /> Normalize <code>...</code> → <code>…</code></label>
+          <label class="checkbox-inline"><input id="rulePersian" type="checkbox" checked /> Normalize <code>ی/ک</code> → <code>ي/ك</code></label>
+          <label class="checkbox-inline"><input id="ruleStripTashkeel" type="checkbox" /> Strip tashkeel (diacritics)</label>
+          <label class="checkbox-inline"><input id="ruleBalanceLines" type="checkbox" /> Balance 2-line width</label>
+        </div>
+        <div class="lint-toolbar">
+          <span id="lintSummaryText" class="muted">Scanning cues…</span>
+          <div class="btn-row">
+            <button id="btnRescanLint" class="btn btn-xs btn-secondary">Rescan</button>
+            <button id="btnApplyCleanupRules" class="btn btn-xs btn-primary">Apply Selected Cleanup Rules</button>
+          </div>
+        </div>
+        <div id="lintIssueList" class="lint-issue-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="lintModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE (Ctrl+K) -->
+  <div id="cmdPaletteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal cmd-modal">
+      <div class="cmd-input-wrap">
+        <span class="cmd-icon">⌘</span>
+        <input id="cmdSearchInput" type="text" placeholder="Type a command… (e.g. Export 4K, Fix RTL, Yellow Classic, Cinema)" autocomplete="off" />
+      </div>
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  
+  <!-- TWO-POINT FPS DRIFT SYNC & OVERLAP FIXER MODAL -->
+  <div id="syncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="syncTitle">Sync, FPS Stretch &amp; Gap Fixer</h2>
+        <button class="btn btn-icon" data-close-modal="syncModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-head"><h2>Quick FPS Conversion</h2></div>
+        <div class="btn-row">
+          <button class="btn btn-xs btn-secondary" data-fps-ratio="1.042709">25 → 23.976 fps</button>
+          <button class="btn btn-xs btn-secondary" data-fps-ratio="0.959041">23.976 → 25 fps</button>
+          <button class="btn btn-xs btn-secondary" data-fps-ratio="1.001">24 → 23.976 fps</button>
+          <button class="btn btn-xs btn-secondary" data-fps-ratio="0.999001">23.976 → 24 fps</button>
+        </div>
+
+        <div class="section-head" style="margin-top:6px"><h2>Two-Point Linear Sync</h2></div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label for="syncFirstMs">First cue target start (ms)</label>
+            <input id="syncFirstMs" type="number" step="50" min="0" class="input-mono" style="width:100%" />
+          </div>
+          <div class="field">
+            <label for="syncLastMs">Last cue target start (ms)</label>
+            <input id="syncLastMs" type="number" step="50" min="0" class="input-mono" style="width:100%" />
+          </div>
+        </div>
+        <button id="btnApplyTwoPointSync" class="btn btn-primary btn-xs" style="align-self:flex-start">Apply Linear Stretch</button>
+
+        <div class="section-head" style="margin-top:6px"><h2>Overlap &amp; Minimum Gap</h2></div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label for="minGapMs">Minimum gap between cues (ms)</label>
+            <input id="minGapMs" type="number" value="80" min="0" max="500" step="10" class="input-mono" style="width:100%" />
+          </div>
+          <button id="btnFixOverlaps" class="btn btn-accent-soft btn-xs" style="align-self:end; height:28px">Auto-Fix Overlaps</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="syncModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- KEYBOARD SHORTCUTS MODAL (?) -->
+  <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+        <button class="btn btn-icon" data-close-modal="shortcutsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-grid">
+          <div class="shortcut-row"><kbd>Space</kbd><span>Play / Pause preview</span></div>
+          <div class="shortcut-row"><kbd>←</kbd> / <kbd>→</kbd><span>Seek -2s / +2s</span></div>
+          <div class="shortcut-row"><kbd>Shift + ←/→</kbd><span>Nudge selected cue ±50ms</span></div>
+          <div class="shortcut-row"><kbd>J</kbd> / <kbd>K</kbd><span>Next / Previous cue</span></div>
+          <div class="shortcut-row"><kbd>[</kbd> / <kbd>]</kbd><span>Minimize Left / Right sidebar</span></div>
+          <div class="shortcut-row"><kbd>C</kbd><span>Toggle Cinema View</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + K</kbd><span>Open Command Palette</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + S</kbd><span>Open Export modal</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + Z</kbd> / <kbd>Shift+Z</kbd><span>Undo / Redo style change</span></div>
+          <div class="shortcut-row"><kbd>?</kbd><span>Show this shortcut guide</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>Close modal / Exit fullscreen</span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal="shortcutsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
