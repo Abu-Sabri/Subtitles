@@ -1,0 +1,19 @@
+{
+  "name": "Arabic Subtitle Studio",
+  "short_name": "Subtitle Studio",
+  "description": "Arabic subtitle mastering: RTL fix, lint, compare & merge and styled .ASS export — all in the browser.",
+  "lang": "en",
+  "dir": "ltr",
+  "id": "arabic-subtitle-studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#11141b",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
