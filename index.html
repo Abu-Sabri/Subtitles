@@ -6,18 +6,27 @@
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="Arabic Subtitle Studio — master, fix and style Arabic subtitles with real-time preview, RTL fixing, OCR linting and 4K .ASS export for MPC-BE, VLC, PotPlayer and mpv." />
   <title>Arabic Subtitle Studio — Mastering &amp; ASS Export</title>
-  <!-- Optional preview-only Google Fonts (must be installed locally for MPC-BE/VLC/mpv).
+  <!-- Additional font-catalog faces (must be installed locally for MPC-BE/VLC/mpv).
        Loaded non-blocking so the studio renders instantly if Google Fonts is slow or blocked. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&family=Changa:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Lateef:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap"
     rel="stylesheet"
     media="print"
     onload="this.media='all'"
   />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet" /></noscript>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="design.css" />
+  <link rel="stylesheet" href="assets/fonts/preset-fonts.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#11141b" />
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/noto-sans-arabic.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="description" content="Arabic Subtitle Studio — mastering, RTL fix, lint, compare & merge, styled .ASS export in the browser." />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
 </head>
 <body>
   <!-- ============ SVG ICON SPRITE ============ -->
@@ -78,6 +87,9 @@
       <symbol id="i-replace" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></symbol>
       <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M22 8l-6 4 6 4z"/></symbol>
       <symbol id="i-drag" viewBox="0 0 24 24"><path d="M9 6h.01"/><path d="M9 12h.01"/><path d="M9 18h.01"/><path d="M15 6h.01"/><path d="M15 12h.01"/><path d="M15 18h.01"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
     </defs>
   </svg>
 
@@ -96,15 +108,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">ض</span>
-          <div class="brand-text">
-            <h1>Arabic Subtitle Studio</h1>
-            <span class="brand-sub">Mastering &middot; RTL Fix &middot; .ASS Export</span>
-          </div>
-        </div>
-        <div class="sidebar-toggle-group" role="group" aria-label="Toggle sidebars">
-          <button id="btnToggleLeftSidebar" class="btn btn-icon btn-sm active" title="Show / hide Library panel  ( [ )" aria-label="Toggle left sidebar" aria-pressed="true"><svg class="icon"><use href="#i-panel-left"/></svg></button>
-          <button id="btnToggleRightSidebar" class="btn btn-icon btn-sm active" title="Show / hide Style panel  ( ] )" aria-label="Toggle right sidebar" aria-pressed="true"><svg class="icon"><use href="#i-panel-right"/></svg></button>
+          <div class="brand-text"><h1>Arabic Subtitle Studio</h1></div>
         </div>
       </div>
 
@@ -118,15 +122,15 @@
       <div class="topbar-actions">
         <span id="saveIndicator" class="save-indicator" title="Project auto-saves in this browser"><span class="save-dot"></span><span class="save-text">Saved</span></span>
         <div class="tb-group">
-          <button id="btnUndo" class="btn btn-icon btn-sm" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
-          <button id="btnRedo" class="btn btn-icon btn-sm" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
+          <button id="btnUndo" class="btn btn-icon btn-sm" title="Undo" aria-label="Undo" disabled><svg class="icon"><use href="#i-undo"/></svg></button>
+          <button id="btnRedo" class="btn btn-icon btn-sm" title="Redo" aria-label="Redo" disabled><svg class="icon"><use href="#i-redo"/></svg></button>
         </div>
         <div class="tb-group">
           <button id="btnOpenLint" class="btn btn-secondary btn-sm lint-btn" title="Scan all cues for Bidi, OCR and timing issues">
             <svg class="icon"><use href="#i-scan"/></svg><span class="lbl">Lint</span><span id="lintBadgeCount" class="lint-count">0</span>
           </button>
-          <button id="btnOpenCmd" class="btn btn-icon btn-sm" title="Command palette (Ctrl+K)" aria-label="Open command palette"><svg class="icon"><use href="#i-command"/></svg></button>
-          <button id="btnOpenHelp" class="btn btn-icon btn-sm" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-help"/></svg></button>
+          <button id="btnOpenCmd" class="btn btn-icon btn-sm" title="Command palette" data-shortcut="palette" aria-label="Open command palette"><svg class="icon"><use href="#i-command"/></svg></button>
+          <button id="btnOpenHelp" class="btn btn-icon btn-sm" title="Keyboard shortcuts" data-shortcut="help" aria-label="Keyboard shortcuts"><svg class="icon"><use href="#i-help"/></svg></button>
         </div>
         <button id="btnFixArabic" class="btn btn-accent-soft btn-sm" title="Scan all cues: add RLM (U+200F) markers for RTL punctuation, clean spaces, keep English lines">
           <svg class="icon"><use href="#i-sparkles"/></svg><span class="lbl">Fix Arabic RTL</span>
@@ -135,7 +139,7 @@
           <svg class="icon"><use href="#i-upload"/></svg><span class="lbl">Import</span>
         </button>
         <input id="fileImportSub" type="file" accept=".srt,.ass,.ssa,.vtt,.json,.ttf,.otf,.woff,.woff2,video/*" multiple hidden />
-        <button id="btnOpenExport" class="btn btn-primary btn-sm" title="Export styled .ASS / .SRT / .VTT (Ctrl+S)">
+        <button id="btnOpenExport" class="btn btn-primary btn-sm" title="Export styled .ASS / .SRT / .VTT" data-shortcut="export">
           <svg class="icon"><use href="#i-download"/></svg><span class="lbl">Export</span>
         </button>
       </div>
@@ -143,18 +147,26 @@
 
     <!-- ============ WORKSPACE ============ -->
     <main class="workspace">
+      <!-- Left rail: shown while the Library panel is hidden -->
+      <div id="railLeft" class="sidebar-rail rail-left">
+        <button id="btnShowLeft" class="rail-btn" title="Show Library panel  ( [ )" aria-label="Show library panel" aria-expanded="true"><svg class="icon"><use href="#i-panel-left"/></svg><span class="rail-label">Library</span></button>
+      </div>
+
       <!-- Left Sidebar: Library -->
       <aside class="sidebar sidebar-left" id="sidebarLeft" aria-label="Library">
-        <div class="sidebar-header-mobile">
-          <span>Library</span>
-          <button class="btn btn-icon btn-sm" data-close-sidebar="left" aria-label="Close library panel"><svg class="icon"><use href="#i-x"/></svg></button>
+        <div class="sidebar-head">
+          <span class="sidebar-head-title"><svg class="icon"><use href="#i-panel-left"/></svg>Library</span>
+          <button id="btnHideLeft" class="btn btn-icon btn-xs btn-ghost sidebar-collapse-btn" title="Hide panel  ( [ )" aria-label="Hide library panel" aria-expanded="true"><svg class="icon"><use href="#i-panel-left"/></svg></button>
+          <button class="btn btn-icon btn-xs btn-ghost sidebar-close-mobile" data-close-sidebar="left" aria-label="Close library panel"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
 
         <section class="panel-section">
           <div class="section-head">
             <h2 class="sec-title">Scenes</h2>
             <div class="sec-actions">
-              <button id="btnUploadVideo" class="btn btn-xs btn-secondary"><svg class="icon"><use href="#i-plus"/></svg>Video</button>
+              <button id="btnUploadImage" class="btn btn-xs btn-secondary" title="Use any image (JPG / PNG / WebP) as the preview backdrop — its contrast is measured for the meter"><svg class="icon"><use href="#i-image"/></svg>Image</button>
+              <input id="fileUploadImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" hidden />
+              <button id="btnUploadVideo" class="btn btn-xs btn-secondary" title="Load a video to time the subtitles against its audio"><svg class="icon"><use href="#i-plus"/></svg>Video</button>
               <input id="fileUploadVideo" type="file" accept="video/*" hidden />
             </div>
             <span class="sec-chevron"><svg class="icon"><use href="#i-chevron-down"/></svg></span>
@@ -162,9 +174,20 @@
           <div class="section-body">
             <div id="sceneGallery" class="scene-gallery"></div>
             <div id="videoInfoBar" class="video-info-bar hidden">
-              <svg class="icon"><use href="#i-video"/></svg>
-              <span id="videoFileName" class="truncate"></span>
-              <button id="btnClearVideo" class="btn btn-xs btn-ghost" title="Back to demo scene">Remove</button>
+              <div class="video-info-main">
+                <svg class="icon"><use href="#i-video"/></svg>
+                <div class="video-info-text">
+                  <span id="videoFileName" class="truncate"></span>
+                  <span id="videoMetaLine" class="video-meta"></span>
+                </div>
+              </div>
+              <div class="video-info-actions">
+                <button id="btnVideoCapture" class="btn btn-icon btn-xs btn-ghost" title="Capture the current frame — used as backdrop in Style Lab" aria-label="Capture current frame"><svg class="icon"><use href="#i-camera"/></svg></button>
+                <button id="btnVideoFrame" class="btn btn-icon btn-xs btn-ghost" title="Use an image file (JPG / PNG / WebP) as the preview backdrop" aria-label="Use a frame image as backdrop"><svg class="icon"><use href="#i-image"/></svg></button>
+                <button id="btnVideoInfo" class="btn btn-icon btn-xs btn-ghost" title="Media info: tracks, why the picture may stay black, and fixes" aria-label="Show media info"><svg class="icon"><use href="#i-info"/></svg></button>
+                <button id="btnClearVideo" class="btn btn-icon btn-xs btn-ghost" title="Remove the video and return to the demo scene" aria-label="Remove video"><svg class="icon"><use href="#i-x"/></svg></button>
+                <input id="fileBackdropImage" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              </div>
             </div>
           </div>
         </section>
@@ -256,33 +279,53 @@
                       <span id="rendererBadgeText">approximate preview</span>
                     </span>
                     <span id="contrastBadge" class="hud-pill" title="Estimated text-to-background contrast (WCAG)">Contrast —</span>
+                    <button id="videoPill" class="hud-pill bad hidden" title="Video track not decoding — click for details"><svg class="icon"><use href="#i-alert"/></svg><span>Audio-only</span></button>
                   </div>
                   <div class="hud-actions">
                     <button id="btnTryLibass" class="btn btn-xs btn-hud hidden" title="Retry loading libass-WASM">Retry libass</button>
-                    <button id="btnAbCompare" class="btn btn-xs btn-hud" title="Split-screen A/B compare against Snapshot A"><svg class="icon"><use href="#i-split"/></svg><span class="lbl">A/B</span></button>
+                    <button id="btnAbCompare" class="btn btn-xs btn-hud" aria-pressed="false" title="Split-screen A/B compare against Snapshot A"><svg class="icon"><use href="#i-split"/></svg><span class="lbl">A/B</span></button>
                     <button id="btnSnapshotA" class="btn btn-xs btn-hud" title="Capture current style as A/B Snapshot A"><svg class="icon"><use href="#i-camera"/></svg><span class="lbl">Set A</span></button>
-                    <select id="cropMaskSelect" class="select-hud" title="Cinema aspect-ratio crop mask">
-                      <option value="none">Mask: Off</option>
-                      <option value="2.39">Mask: 2.39:1</option>
-                      <option value="1.85">Mask: 1.85:1</option>
-                    </select>
                     <label class="hud-exposure" title="Simulate dark / bright HDR exposure on backdrop">
                       <svg class="icon"><use href="#i-sun"/></svg><input id="backdropExposure" type="range" min="40" max="160" value="100" />
                     </label>
-                    <button id="btnToggleSafeArea" class="btn btn-xs btn-hud" title="Toggle title-safe guides"><svg class="icon"><use href="#i-grid"/></svg><span class="lbl">Guides</span></button>
+                    <button id="btnToggleSafeArea" class="btn btn-xs btn-hud" aria-pressed="false" title="Toggle title-safe guides"><svg class="icon"><use href="#i-grid"/></svg><span class="lbl">Guides</span></button>
                     <button id="btnCinemaMode" class="btn btn-xs btn-hud" title="Cinema view — hide all panels (C)"><svg class="icon"><use href="#i-film"/></svg><span class="lbl">Cinema</span></button>
                     <button id="btnFullscreen" class="btn btn-xs btn-hud" title="Fullscreen preview (F)"><svg class="icon"><use href="#i-maximize"/></svg><span class="lbl">Fullscreen</span></button>
                   </div>
                 </div>
 
+                <div id="previewContext" class="preview-context" aria-live="polite">
+                  <svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>
+                  <span id="previewContextName">Neon Rain</span>
+                  <span class="preview-context-separator" aria-hidden="true"></span>
+                  <span id="previewContextMeta">1280 × 720 · 16:9</span>
+                </div>
+
+                <!-- Shown when the browser can't decode the video track (e.g. 10-bit HEVC HDR in MKV) -->
+                <div id="videoNotice" class="video-notice hidden" role="status">
+                  <svg class="icon"><use href="#i-alert"/></svg>
+                  <div class="video-notice-text"><strong>Black picture — audio keeps the sync.</strong><span id="videoNoticeReason"></span></div>
+                  <div class="video-notice-actions">
+                    <button id="btnNoticeInfo" class="btn btn-xs btn-hud">Why &amp; fixes</button>
+                    <button id="btnNoticeFrame" class="btn btn-xs btn-hud">Frame image…</button>
+                    <button id="btnNoticeDismiss" class="btn btn-xs btn-icon btn-hud" title="Dismiss" aria-label="Dismiss notice"><svg class="icon"><use href="#i-x"/></svg></button>
+                  </div>
+                </div>
+
                 <div id="cropMaskTop" class="crop-mask crop-mask-top hidden" aria-hidden="true"></div>
                 <div id="cropMaskBottom" class="crop-mask crop-mask-bottom hidden" aria-hidden="true"></div>
-                <div id="safeGuides" class="safe-guides hidden" aria-hidden="true"></div>
+                <div id="cropMaskLeft" class="crop-mask crop-mask-left hidden" aria-hidden="true"></div>
+                <div id="cropMaskRight" class="crop-mask crop-mask-right hidden" aria-hidden="true"></div>
+                <div id="safeGuides" class="safe-guides hidden" aria-hidden="true">
+                  <span class="sg-box sg-action"><i>Action safe 93.5%</i></span>
+                  <span class="sg-box sg-title"><i>Title safe 95%</i></span>
+                </div>
               </div>
             </div>
 
             <!-- Visual Cue Strip Scrubber -->
             <div class="visual-timeline-wrap" id="visualTimelineWrap" title="Click or drag to scrub through subtitles">
+              <div id="timelineRuler" class="timeline-ruler" aria-hidden="true"></div>
               <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
               <div id="visualTimelineTrack" class="visual-timeline-track"></div>
               <div id="visualPlayhead" class="visual-playhead"><span id="visualPlayheadTip" class="playhead-tip">0:00.00</span></div>
@@ -290,15 +333,25 @@
 
             <!-- Transport Controls -->
             <div class="transport-bar">
-              <button id="btnPlayPause" class="btn btn-icon btn-play" title="Play / Pause (Space)" aria-label="Play or pause"><svg class="icon"><use href="#i-play" id="playIconUse"/></svg></button>
-              <button id="btnStepBack" class="btn btn-xs btn-ghost" title="Back 2s (←)" aria-label="Back 2 seconds"><svg class="icon flip-x"><use href="#i-play"/></svg>2s</button>
-              <button id="btnStepFwd" class="btn btn-xs btn-ghost" title="Forward 2s (→)" aria-label="Forward 2 seconds"><svg class="icon"><use href="#i-play"/></svg>2s</button>
+              <button id="btnPlayPause" class="btn btn-icon btn-play" title="Play / pause" data-shortcut="play" aria-label="Play or pause"><svg class="icon"><use href="#i-play" id="playIconUse"/></svg></button>
+              <button id="btnStepBack" class="btn btn-xs btn-ghost" title="Back 2 seconds" data-shortcut="seekBack" aria-label="Back 2 seconds"><svg class="icon flip-x"><use href="#i-play"/></svg>2s</button>
+              <button id="btnStepFwd" class="btn btn-xs btn-ghost" title="Forward 2 seconds" data-shortcut="seekFwd" aria-label="Forward 2 seconds"><svg class="icon"><use href="#i-play"/></svg>2s</button>
               <button id="btnJumpTime" class="timecode timecode-btn" title="Click to jump to a time (hh:mm:ss.mmm)">0:00.00</button>
               <input id="jumpTimeInput" class="timecode timecode-input hidden" dir="ltr" spellcheck="false" aria-label="Jump to time" />
               <input id="seekSlider" class="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek timeline" />
-              <span id="durationLabel" class="timecode muted-time">0:30.00</span>
+              <span id="durationLabel" class="timecode muted-time">0:22.00</span>
+              <select id="aspectSelect" class="select-xs transport-aspect" title="Frame ratio — subtitles are letterboxed into it and whatever lies outside is masked (Scope / Flat / 4:3 checks)" aria-label="Frame aspect ratio">
+                <option value="auto">Frame: Auto</option>
+                <option value="1.7778:1">Frame: 16:9</option>
+                <option value="1.85:1">Frame: 1.85:1</option>
+                <option value="2:1">Frame: 2:1</option>
+                <option value="2.2:1">Frame: 2.2:1</option>
+                <option value="2.35:1">Frame: 2.35:1</option>
+                <option value="2.39:1">Frame: 2.39:1</option>
+                <option value="1.3333:1">Frame: 4:3</option>
+              </select>
               <button id="btnLoopCue" class="btn btn-icon btn-sm" title="Loop the selected cue while playing (L)" aria-label="Loop selected cue" aria-pressed="false"><svg class="icon"><use href="#i-repeat"/></svg></button>
-              <button id="btnMute" class="btn btn-icon btn-sm" title="Mute / Unmute" aria-label="Mute or unmute"><svg class="icon"><use href="#i-volume" id="muteIconUse"/></svg></button>
+              <button id="btnMute" class="btn btn-icon btn-sm" title="Mute / Unmute" aria-label="Mute or unmute" aria-pressed="false"><svg class="icon"><use href="#i-volume" id="muteIconUse"/></svg></button>
             </div>
           </div>
         </div>
@@ -326,8 +379,8 @@
                 <input id="compareSentence" type="text" dir="rtl" value="مرحباً! أين نحن الآن؟ — في السينما، ننتظر بداية العرض…" />
               </div>
               <div class="control-inline">
-                <label for="compareSize">Size <span id="compareSizeVal" class="val">32px</span></label>
-                <input id="compareSize" type="range" min="18" max="60" value="32" />
+                <label for="compareSize">Size <span id="compareSizeVal" class="val">28px</span></label>
+                <input id="compareSize" type="range" min="18" max="60" value="28" />
               </div>
               <div class="control-inline">
                 <label for="compareWeight">Weight</label>
@@ -382,8 +435,8 @@
           <div class="subview">
             <div class="subview-header">
               <div>
-                <h2>Compare Subtitle Files</h2>
-                <p class="muted">Load 2–6 <code>.srt</code> / <code>.ass</code> / <code>.vtt</code> files side by side to compare translation accuracy, missing lines, OCR errors and readability — aligned by timestamp with automatic quality scoring.</p>
+                <h2>Compare &amp; Merge Subtitle Files</h2>
+                <p class="muted">Load 2–6 <code>.srt</code> / <code>.ass</code> / <code>.vtt</code> releases, aligned by timestamp. Pick a <strong>Base</strong> file, then <strong>Take</strong> the best line from each release, <strong>Fill missing</strong> lines, and edit any cell in place — word-level differences are highlighted. <kbd>↑</kbd><kbd>↓</kbd> move, <kbd>←</kbd><kbd>→</kbd> change cell, <kbd>Enter</kbd> edits, <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>6</kbd> takes.</p>
               </div>
               <div class="font-detect-actions">
                 <button id="btnCmpAddFiles" class="btn btn-primary btn-sm"><svg class="icon"><use href="#i-plus"/></svg>Add Files</button>
@@ -398,6 +451,12 @@
             <div id="cmpCardsGrid" class="cmp-cards-grid"></div>
 
             <div class="cmp-toolbar">
+              <div id="cmpLoadBar" class="cmp-load-bar hidden">
+                <span class="cmp-load-label"><svg class="icon"><use href="#i-star"/></svg>Base</span>
+                <button id="btnCmpLoadBase" class="btn btn-xs btn-primary"></button>
+                <button id="btnCmpRevertBase" class="btn btn-xs btn-ghost hidden" title="Restore every file to its original lines (undoes takes, fills and edits)">Revert takes &amp; edits</button>
+                <span class="field-hint">Lines you take, fill or edit land in the base file — then load it into the Studio.</span>
+              </div>
               <div class="cmp-filters" role="group" aria-label="Filter comparison rows">
                 <button class="btn btn-xs btn-secondary active" data-cmp-filter="all">All</button>
                 <button class="btn btn-xs btn-secondary" data-cmp-filter="diff">Differences</button>
@@ -447,13 +506,14 @@
               <input id="fileImportEnRef" type="file" accept=".srt,.vtt" hidden />
               <button id="btnClearEnRef" class="btn btn-xs btn-ghost hidden" title="Remove the English reference track"><svg class="icon"><use href="#i-x"/></svg></button>
               <button id="btnOpenSync" class="btn btn-xs btn-secondary" title="Two-point FPS drift sync &amp; overlap fixer"><svg class="icon"><use href="#i-clock"/></svg><span class="lbl">Sync</span></button>
-              <button id="btnOpenReplace" class="btn btn-xs btn-secondary" title="Find and replace across all cues (Ctrl+H)"><svg class="icon"><use href="#i-replace"/></svg><span class="lbl">Replace</span></button>
+              <button id="btnOpenReplace" class="btn btn-xs btn-secondary" title="Find and replace across all cues" data-shortcut="replace"><svg class="icon"><use href="#i-replace"/></svg><span class="lbl">Replace</span></button>
+              <button id="btnOpenStrip" class="btn btn-xs btn-secondary" title="Strip & Clean: remove direction marks, tags, captions, credits, tidy lines"><svg class="icon"><use href="#i-scissors"/></svg><span class="lbl hide-sm">Strip</span></button>
             </div>
             <div class="timeline-actions">
               <button id="btnAddCue" class="btn btn-xs btn-primary" title="Add a cue after the last one"><svg class="icon"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
               <button id="btnMergeNext" class="btn btn-xs btn-secondary" title="Merge selected cue with the next cue"><svg class="icon"><use href="#i-merge"/></svg><span class="lbl">Merge</span></button>
               <button id="btnSortCues" class="btn btn-xs btn-ghost hide-sm" title="Sort all cues chronologically by start time">Sort</button>
-              <button id="btnDuplicateCue" class="btn btn-xs btn-secondary" title="Duplicate selected cue (Ctrl+D)"><svg class="icon"><use href="#i-copy"/></svg><span class="lbl">Duplicate</span></button>
+              <button id="btnDuplicateCue" class="btn btn-xs btn-secondary" title="Duplicate selected cue" data-shortcut="duplicate"><svg class="icon"><use href="#i-copy"/></svg><span class="lbl">Duplicate</span></button>
               <button id="btnDeleteCue" class="btn btn-xs btn-danger" title="Delete selected cue (Del)"><svg class="icon"><use href="#i-trash"/></svg><span class="lbl">Delete</span></button>
               <button id="btnCollapseTimeline" class="btn btn-icon btn-sm" title="Collapse timeline panel" aria-label="Collapse timeline panel"><svg class="icon"><use href="#i-chevron-down"/></svg></button>
             </div>
@@ -545,6 +605,8 @@
                 spellcheck="false"
               ></textarea>
 
+              <div id="cueIssuesBar" class="cue-issues-bar hidden" aria-live="polite"></div>
+
               <div id="rlmVisualizer" class="rlm-visualizer hidden" dir="rtl" aria-label="RLM marker inspector"></div>
 
               <div id="enRefPreviewBox" class="en-ref-box hidden" dir="ltr">
@@ -564,11 +626,17 @@
 
       <div id="resizeRight" class="pane-resizer pane-resizer-v" title="Drag to resize" aria-hidden="true"></div>
 
+      <!-- Right rail: shown while the Style panel is hidden -->
+      <div id="railRight" class="sidebar-rail rail-right">
+        <button id="btnShowRight" class="rail-btn" title="Show Style panel  ( ] )" aria-label="Show style panel" aria-expanded="true"><svg class="icon"><use href="#i-panel-right"/></svg><span class="rail-label">Style</span></button>
+      </div>
+
       <!-- Right Sidebar: Style Controls -->
       <aside class="sidebar sidebar-right" id="sidebarRight" aria-label="Style controls">
-        <div class="sidebar-header-mobile">
-          <span>Style Controls</span>
-          <button class="btn btn-icon btn-sm" data-close-sidebar="right" aria-label="Close style panel"><svg class="icon"><use href="#i-x"/></svg></button>
+        <div class="sidebar-head">
+          <span class="sidebar-head-title"><svg class="icon"><use href="#i-sliders"/></svg>Style</span>
+          <button id="btnHideRight" class="btn btn-icon btn-xs btn-ghost sidebar-collapse-btn" title="Hide panel  ( ] )" aria-label="Hide style panel" aria-expanded="true"><svg class="icon"><use href="#i-panel-right"/></svg></button>
+          <button class="btn btn-icon btn-xs btn-ghost sidebar-close-mobile" data-close-sidebar="right" aria-label="Close style panel"><svg class="icon"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="style-target-banner" id="styleTargetBanner">
@@ -614,9 +682,9 @@
                 <input id="ctrlItalic" type="checkbox" />
                 Italic
               </label>
-              <label class="checkbox-inline" title="Adds invisible RLM (U+200F) marks on Arabic lines for accurate RTL punctuation">
+              <label class="checkbox-inline" title="Adds an invisible direction mark (RLM, U+200F) at the edges of Arabic lines that carry punctuation, so they read correctly in MPC-BE, VSFilter and libass players. Lines without edge punctuation get no mark.">
                 <input id="ctrlRtl" type="checkbox" checked />
-                RTL markers
+                Direction marks
               </label>
             </div>
 
@@ -859,6 +927,56 @@
     </div>
   </div>
 
+  <!-- STRIP & CLEAN -->
+  <div id="stripModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stripTitle">
+    <div class="modal modal-lg strip-modal">
+      <div class="modal-header">
+        <h2 id="stripTitle">Strip &amp; Clean</h2>
+        <button class="btn btn-icon btn-sm" data-close-modal="stripModal" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body strip-body">
+        <div class="strip-options">
+          <section>
+            <h3>Hidden &amp; markup</h3>
+            <label class="strip-opt"><input type="checkbox" data-strip="marks"><span>Direction marks<small>RLM · LRM and embedding controls</small></span><em data-strip-count="marks"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="zeroWidth"><span>Hidden characters<small>zero width, BOM, tatweel</small></span><em data-strip-count="zeroWidth"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="tashkeel"><span>Tashkeel<small>diacritics / harakat</small></span><em data-strip-count="tashkeel"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="tags"><span>Tags<small>{\…} ASS · HTML</small></span><em data-strip-count="tags"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="entities"><span>HTML entities<small>&amp;amp; → &amp;</small></span><em data-strip-count="entities"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="symbols"><span>Symbols &amp; emoji<small>♪ ♫ ★ →</small></span><em data-strip-count="symbols"></em></label>
+          </section>
+          <section>
+            <h3>Captions &amp; labels</h3>
+            <label class="strip-opt"><input type="checkbox" data-strip="speaker"><span>Speaker labels<small>NAME: at the start of a line</small></span><em data-strip-count="speaker"></em></label>
+            <div class="strip-opt-group">
+              <label class="strip-opt"><input type="checkbox" data-strip="brackets"><span>Bracketed captions<small>[SIRENS] · (ضحك) alone on a line</small></span><em data-strip-count="brackets"></em></label>
+              <div class="strip-suboptions">
+                <label><input type="radio" name="stripBracketsMode" value="inner">keep the words inside</label>
+                <label><input type="radio" name="stripBracketsMode" value="whole">remove the line</label>
+              </div>
+            </div>
+            <label class="strip-opt"><input type="checkbox" data-strip="credits"><span>Credits &amp; ads<small>URLs, “translated by”, ترجمة</small></span><em data-strip-count="credits"></em></label>
+          </section>
+          <section>
+            <h3>Polish</h3>
+            <label class="strip-opt"><input type="checkbox" data-strip="merge"><span>3+ lines → 2 lines<small>balanced</small></span><em data-strip-count="merge"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="tidy"><span>Tidy spaces<small>doubles, before punctuation</small></span><em data-strip-count="tidy"></em></label>
+            <label class="strip-opt"><input type="checkbox" data-strip="punct"><span>Arabic punctuation<small>, → ، · ? → ؟ in Arabic lines</small></span><em data-strip-count="punct"></em></label>
+          </section>
+        </div>
+        <div class="strip-preview">
+          <div id="stripSummary" class="strip-summary"></div>
+          <div id="stripList" class="strip-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnStripMarksOnly" class="btn btn-secondary btn-sm" title="Remove only the direction marks (RLM / LRM) from every cue, nothing else">Remove direction marks only</button>
+        <button class="btn btn-secondary btn-sm" data-close-modal="stripModal">Cancel</button>
+        <button id="btnApplyStrip" class="btn btn-primary btn-sm" disabled>Apply</button>
+      </div>
+    </div>
+  </div>
+
   <!-- EXPORT -->
   <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
     <div class="modal modal-lg">
@@ -922,6 +1040,13 @@
             Embed uploaded font in <code>[Fonts]</code> (uuencoded for MPC-BE / VSFilter / mpv)
           </label>
           <span id="exportEmbedStatus" class="field-hint">Upload a .TTF/.OTF in the Fonts tab to embed it.</span>
+        </div>
+        <div id="exportFontNote" class="info-banner warn hidden"></div>
+        <div id="exportSrtRow" class="embed-font-row hidden">
+          <label class="checkbox-inline">
+            <input id="exportSrtBom" type="checkbox" checked />
+            Write UTF-8 BOM — helps Windows players and most TVs detect Arabic; untick if the first line shows a stray character
+          </label>
         </div>
 
         <textarea id="exportPreviewText" class="code-preview" readonly spellcheck="false"></textarea>
@@ -998,10 +1123,12 @@
         <div class="lint-toolbar">
           <span id="lintSummaryText" class="muted">Scanning cues…</span>
           <div class="btn-row">
-            <button id="btnRescanLint" class="btn btn-xs btn-secondary">Rescan</button>
+            <button id="btnRescanLint" class="btn btn-xs btn-secondary" title="Scan all cues again">Rescan</button>
+            <button id="btnFixAllLint" class="btn btn-xs btn-accent-soft hidden" title="Fix every detected text issue (RLM, ellipsis, Persian letters, OCR junk) in one step"></button>
             <button id="btnApplyCleanupRules" class="btn btn-xs btn-primary"><svg class="icon"><use href="#i-sparkles"/></svg>Apply selected cleanup rules</button>
           </div>
         </div>
+        <p class="field-hint lint-hint">Click an issue (or <strong>Open</strong>) to jump to it — the cue opens in the editor with the offending characters selected. <strong>Fix</strong> applies the automatic repair.</p>
         <div class="lint-filter" role="group" aria-label="Filter issues">
           <button class="btn btn-xs btn-secondary active" data-lint-filter="all">All</button>
           <button class="btn btn-xs btn-secondary" data-lint-filter="err">Errors</button>
@@ -1094,39 +1221,40 @@
         <button class="btn btn-icon btn-sm" data-close-modal="shortcutsModal" aria-label="Close shortcuts"><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
       <div class="modal-body">
-        <div class="shortcuts-grid">
-          <div class="shortcut-col">
-            <h3>Playback</h3>
-            <div class="shortcut-row"><kbd>Space</kbd><span>Play / pause preview</span></div>
-            <div class="shortcut-row"><kbd>←</kbd> / <kbd>→</kbd><span>Seek −2s / +2s</span></div>
-            <div class="shortcut-row"><kbd>Home</kbd> / <kbd>End</kbd><span>Jump to first / last cue</span></div>
-            <div class="shortcut-row"><kbd>L</kbd><span>Loop selected cue</span></div>
-            <div class="shortcut-row"><kbd>C</kbd><span>Toggle cinema view</span></div>
-            <div class="shortcut-row"><kbd>F</kbd><span>Fullscreen preview</span></div>
-          </div>
-          <div class="shortcut-col">
-            <h3>Cue editing</h3>
-            <div class="shortcut-row"><kbd>↑</kbd> / <kbd>↓</kbd><span>Previous / next cue</span></div>
-            <div class="shortcut-row"><kbd>I</kbd> / <kbd>O</kbd><span>Set start / end at playhead</span></div>
-            <div class="shortcut-row"><kbd>Shift + ←/→</kbd><span>Nudge selected cue ±50ms</span></div>
-            <div class="shortcut-row"><kbd>Ctrl + D</kbd><span>Duplicate cue</span></div>
-            <div class="shortcut-row"><kbd>Delete</kbd><span>Delete cue</span></div>
-            <div class="shortcut-row"><kbd>/</kbd><span>Search cues</span></div>
-          </div>
-          <div class="shortcut-col">
-            <h3>Workspace</h3>
-            <div class="shortcut-row"><kbd>Ctrl + K</kbd><span>Command palette</span></div>
-            <div class="shortcut-row"><kbd>Ctrl + S</kbd><span>Export</span></div>
-            <div class="shortcut-row"><kbd>Ctrl + Z</kbd> / <kbd>Shift+Z</kbd><span>Undo / redo</span></div>
-            <div class="shortcut-row"><kbd>Ctrl + H</kbd><span>Find &amp; replace</span></div>
-            <div class="shortcut-row"><kbd>[</kbd> / <kbd>]</kbd><span>Toggle left / right panel</span></div>
-            <div class="shortcut-row"><kbd>?</kbd><span>This guide</span></div>
-            <div class="shortcut-row"><kbd>Esc</kbd><span>Close modal / exit fullscreen</span></div>
+        <div class="shortcut-tools">
+          <p id="shortcutHintText">Click a key to change it &middot; <kbd>Backspace</kbd> removes it &middot; a key that another action uses moves here.</p>
+          <input id="shortcutFilter" class="shortcut-filter" type="search" placeholder="Filter actions" aria-label="Filter shortcuts" />
+          <span id="shortcutModifiedNote" class="shortcut-note"></span>
+          <button id="btnResetShortcuts" type="button" class="btn btn-ghost btn-sm">Reset all</button>
+        </div>
+        <div id="shortcutsGrid" class="shortcuts-grid"></div>
+        <div class="shortcuts-fixed">
+          <h3>Fixed keys</h3>
+          <div class="shortcut-fixed-grid">
+            <div class="shortcut-row"><span class="shortcut-label">Compare grid: previous / next row</span><span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd></span></div>
+            <div class="shortcut-row"><span class="shortcut-label">Compare grid: move between file cells</span><span class="shortcut-keys"><kbd>←</kbd><kbd>→</kbd></span></div>
+            <div class="shortcut-row"><span class="shortcut-label">Compare grid: edit the focused cell</span><span class="shortcut-keys"><kbd>Enter</kbd><kbd>E</kbd></span></div>
+            <div class="shortcut-row"><span class="shortcut-label">Compare grid: take the line into the base</span><span class="shortcut-keys"><kbd>Alt</kbd> + <kbd>1</kbd>&hellip;<kbd>6</kbd></span></div>
+            <div class="shortcut-row"><span class="shortcut-label">Close a modal / exit fullscreen / blur the field</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-primary btn-sm" data-close-modal="shortcutsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDIA INFO -->
+  <div id="mediaInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mediaInfoTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="mediaInfoTitle">Media Info &amp; Fixes</h2>
+        <button class="btn btn-icon btn-sm" data-close-modal="mediaInfoModal" aria-label="Close media info"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body" id="mediaInfoBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-close-modal="mediaInfoModal">Close</button>
       </div>
     </div>
   </div>
